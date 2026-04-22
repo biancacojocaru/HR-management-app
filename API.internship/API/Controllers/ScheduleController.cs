@@ -1,4 +1,4 @@
-﻿using API.Models;
+using API.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Data.SqlClient;
@@ -73,11 +73,11 @@ namespace API.Controllers
         {
             using (IDbConnection connection = new SqlConnection(_configuration["ConnectionStrings:DefaultConnection"]))
             {
-                string query = $@"
+                const string query = @"
                     INSERT INTO Events 
                     (
                         Title,
-                        Date, 
+                        [Date], 
                         Hour,
                         Location, 
                         NameEmployee, 
@@ -86,16 +86,25 @@ namespace API.Controllers
                     )
                     VALUES 
                     (
-                        '{schedule.Title}', 
-                        '{schedule.Date}', 
-                        '{schedule.Hour}', 
-                        '{schedule.Location}', 
-                        '{schedule.NameEmployee}',
-                        '{schedule.Details}',
-                        '{schedule.CandidateId}'
+                        @Title,
+                        @Date,
+                        @Hour,
+                        @Location, 
+                        @NameEmployee, 
+                        @Details, 
+                        @CandidateId
                     );";
 
-                return connection.Execute(query);
+                return connection.Execute(query, new
+                {
+                    schedule.Title,
+                    schedule.Date,
+                    schedule.Hour,
+                    schedule.Location,
+                    schedule.NameEmployee,
+                    schedule.Details,
+                    schedule.CandidateId
+                });
             }
         }
 
@@ -104,19 +113,29 @@ namespace API.Controllers
         {
             using (IDbConnection connection = new SqlConnection(_configuration["ConnectionStrings:DefaultConnection"]))
             {
-                string query = $@"
+                const string query = @"
                     UPDATE Events
                     SET 
-                        Title = '{schedule.Title}', 
-                        Date = '{schedule.Date}', 
-                        Hour = '{schedule.Hour}', 
-                        Location = '{schedule.Location}', 
-                        NameEmployee = '{schedule.NameEmployee}', 
-                        Details = '{schedule.Details}',
-                        CandidateId = '{schedule.CandidateId}'
+                        Title = @Title, 
+                        [Date] = @Date, 
+                        Hour = @Hour, 
+                        Location = @Location, 
+                        NameEmployee = @NameEmployee, 
+                        Details = @Details,
+                        CandidateId = @CandidateId
                     WHERE 
-                        EventId = '{schedule.EventId}'";
-                connection.Execute(query);
+                        EventId = @EventId";
+                connection.Execute(query, new
+                {
+                    schedule.Title,
+                    schedule.Date,
+                    schedule.Hour,
+                    schedule.Location,
+                    schedule.NameEmployee,
+                    schedule.Details,
+                    schedule.CandidateId,
+                    schedule.EventId
+                });
             }
         }
 

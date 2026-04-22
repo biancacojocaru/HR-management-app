@@ -39,6 +39,7 @@ import { Candidate } from '../shared/models/candidate.model';
 import { CandidateService } from '../shared/services/candidate.service';
 import { Observable } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-add-event-dialog',
@@ -56,6 +57,7 @@ import { MatIconModule } from '@angular/material/icon';
     ReactiveFormsModule,
     NgIf,
     MatIconModule,
+    MatSnackBarModule,
   ],
   providers: [provideNativeDateAdapter()],
   templateUrl: './add-event-dialog.component.html',
@@ -65,6 +67,7 @@ import { MatIconModule } from '@angular/material/icon';
 export class AddEventDialogComponent {
   public eventService = inject(EventService);
   public candidateService = inject(CandidateService);
+  private snackBar = inject(MatSnackBar);
 
   public candidates$: Observable<Candidate[]>;
 
@@ -129,13 +132,21 @@ export class AddEventDialogComponent {
         candidateId: this.eventFormGroup.value.candidateId ?? 0,
       };
       if (this.data?.scheduleEvent?.eventId) {
-        this.eventService
-          .updateEvent(formEvent)
-          .subscribe(() => location.reload());
+        this.eventService.updateEvent(formEvent).subscribe({
+          next: () => location.reload(),
+          error: () =>
+            this.snackBar.open('Could not update event', 'Close', {
+              duration: 4000,
+            }),
+        });
       } else {
-        this.eventService
-          .addEvent(formEvent)
-          .subscribe(() => location.reload());
+        this.eventService.addEvent(formEvent).subscribe({
+          next: () => location.reload(),
+          error: () =>
+            this.snackBar.open('Could not save event', 'Close', {
+              duration: 4000,
+            }),
+        });
       }
     } else {
       this.eventFormGroup.markAllAsTouched();
